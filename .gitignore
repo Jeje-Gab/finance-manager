@@ -1,0 +1,52 @@
+# ====================================================
+# Backend (Go)
+# ====================================================
+backend/*.exe
+backend/*.dll
+backend/*.so
+backend/*.dylib
+backend/*.test
+backend/*.out
+backend/vendor/
+backend/.env
+
+# ====================================================
+# Frontend (React/Node)
+# ====================================================
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+frontend/.env
+frontend/.env.local
+frontend/.env.production
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+
+# ====================================================
+# IDEs
+# ====================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ====================================================
+# Docker
+# ====================================================
+*.log
+
+# ====================================================
+# Database
+# ====================================================
+*.db
+*.sqlite
+*.sqlite3
+
+# ====================================================
+# OS
+# ====================================================
+Thumbs.db
+.DS_Store

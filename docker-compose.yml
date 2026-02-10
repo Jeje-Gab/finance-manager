@@ -1,0 +1,82 @@
+version: '3.8'
+
+services:
+  # ====================================================
+  # PostgreSQL Database
+  # ====================================================
+  db:
+    image: postgres:15-alpine
+    container_name: finance_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1212
+      POSTGRES_DB: postgres
+    ports:
+      - "5433:5432"  # Porta 5433 externa para não conflitar com seu PostgreSQL local
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/migrations:/docker-entrypoint-initdb.d
+    networks:
+      - finance_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ====================================================
+  # Backend API (Go)
+  # ====================================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: finance_backend
+    environment:
+      SERVER_PORT: 8080
+      SERVER_HOST: 0.0.0.0
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: 1212
+      DB_NAME: postgres
+      DB_SSLMODE: disable
+      # search_path já está configurado no código (config.go)
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - finance_network
+    restart: unless-stopped
+
+  # ====================================================
+  # Frontend (React)
+  # ====================================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: finance_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - finance_network
+    restart: unless-stopped
+
+# ====================================================
+# Networks
+# ====================================================
+networks:
+  finance_network:
+    driver: bridge
+
+# ====================================================
+# Volumes
+# ====================================================
+volumes:
+  postgres_data:
+    driver: local
